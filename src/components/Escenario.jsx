@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { buscarEspacio } from '../data/espacios.js';
 import { ADORNOS, MAX_ADORNOS, buscarAdorno } from '../data/adornos.js';
+import { capturarEscenario } from '../servicios/capturarImagen.js';
+import { guardarDiseno } from '../servicios/misDisenos.js';
 import { Escena } from './Ilustraciones.jsx';
 import Catalogo from './Catalogo/Catalogo.jsx';
 import Modal from './Modal.jsx';
@@ -8,9 +10,10 @@ import Modal from './Modal.jsx';
 const UMBRAL_ARRASTRE = 6; // px antes de considerar que el usuario está arrastrando
 const limitar = (v) => Math.min(100, Math.max(0, v));
 const plural = (n) => `${n} adorno${n === 1 ? '' : 's'}`;
+const siguienteCuadro = () => new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 
-// US3 – Colocar adornos (frames 04 a 07).
-export default function Escenario({ espacioId, onVolver }) {
+// US3 – Colocar adornos (frames 04 a 07) y US4 – vista previa y guardar imagen.
+export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
   const espacio = buscarEspacio(espacioId);
   const adornos = ADORNOS[espacioId];
   const nombreLargo = espacio.articulo.split(' ').slice(1).join(' ');
@@ -21,11 +24,15 @@ export default function Escenario({ espacioId, onVolver }) {
   const [catalogoSel, setCatalogoSel] = useState(null); // id de adorno del catálogo listo para arrastrar
   const [arrastre, setArrastre] = useState(null); // fantasma mientras se arrastra desde el catálogo
   const [moviendo, setMoviendo] = useState(null); // uid del adorno colocado que se está moviendo
-  const [modal, setModal] = useState(null); // 'terminar' | 'confirmado' | 'volver'
+  const [modal, setModal] = useState(null); // 'guardar' | 'exito' | 'volver'
   const [aviso, setAviso] = useState(null);
+  const [vistaPrevia, setVistaPrevia] = useState(false); // US4: vista previa final
+  const [guardando, setGuardando] = useState(false);
+  const [imagenUrl, setImagenUrl] = useState(null); // miniatura del último PNG guardado
 
   const escenarioRef = useRef(null);
   const siguienteUid = useRef(1);
+  const guardandoRef = useRef(false); // evita guardados duplicados por doble clic
   const colocadosRef = useRef(colocados);
   colocadosRef.current = colocados;
 
@@ -35,6 +42,9 @@ export default function Escenario({ espacioId, onVolver }) {
     const t = setTimeout(() => setAviso(null), 2200);
     return () => clearTimeout(t);
   }, [aviso]);
+
+  // Libera la URL de la miniatura cuando cambia o al salir.
+  useEffect(() => () => imagenUrl && URL.revokeObjectURL(imagenUrl), [imagenUrl]);
 
   const aPorcentaje = useCallback((clientX, clientY) => {
     const r = escenarioRef.current.getBoundingClientRect();
@@ -95,6 +105,7 @@ export default function Escenario({ espacioId, onVolver }) {
 
   // US3.3: seleccionar un adorno colocado y moverlo arrastrando.
   const empezarAMover = (uid, e) => {
+    if (vistaPrevia) return;
     if (e.button !== undefined && e.button !== 0) return;
     e.preventDefault();
     e.stopPropagation();
@@ -128,6 +139,7 @@ export default function Escenario({ espacioId, onVolver }) {
 
   // Tocar el fondo del escenario: coloca el adorno elegido o confirma la edición actual.
   const alPresionarEscenario = (e) => {
+    if (vistaPrevia) return;
     if (catalogoSel) {
       const p = aPorcentaje(e.clientX, e.clientY);
       agregar(buscarAdorno(espacioId, catalogoSel), p.x, p.y);
@@ -137,6 +149,7 @@ export default function Escenario({ espacioId, onVolver }) {
   };
 
   const alTeclear = (uid, e) => {
+    if (vistaPrevia) return;
     const pasos = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] };
     if (e.key === 'Delete' || e.key === 'Backspace') {
       e.preventDefault();
@@ -151,27 +164,79 @@ export default function Escenario({ espacioId, onVolver }) {
   };
 
   const volver = () => (colocados.length ? setModal('volver') : onVolver());
+
+  // US4.1: terminar abre la vista previa final (solo si hay adornos).
   const terminar = () => {
+    if (colocados.length === 0) {
+      setAviso('Coloca al menos un adorno antes de terminar');
+      return;
+    }
     setSeleccionado(null);
     setCatalogoSel(null);
-    setModal('terminar');
+    setAviso(null);
+    setVistaPrevia(true);
+  };
+
+  const seguirEditando = () => {
+    setModal(null);
+    setVistaPrevia(false);
+  };
+
+  // US4.2 + US4.3: genera el PNG del escenario y lo guarda en "Mis diseños".
+  const guardarImagen = async () => {
+    if (guardandoRef.current) return;
+    if (colocadosRef.current.length === 0) {
+      setModal(null);
+      setAviso('No hay adornos que guardar');
+      return;
+    }
+    guardandoRef.current = true;
+    setGuardando(true);
+    try {
+      // Oculta cualquier control de edición antes de capturar.
+      setSeleccionado(null);
+      setMoviendo(null);
+      setAviso(null);
+      await siguienteCuadro();
+      const imagen = await capturarEscenario(escenarioRef.current);
+      await guardarDiseno({ espacio: espacioId, imagen });
+      setImagenUrl(URL.createObjectURL(imagen));
+      setModal('exito');
+    } catch (error) {
+      console.warn('No se pudo guardar la imagen:', error);
+      setModal(null);
+      setAviso('No se pudo generar la imagen. Intenta de nuevo.');
+    } finally {
+      guardandoRef.current = false;
+      setGuardando(false);
+    }
   };
 
   const adornoCatalogo = catalogoSel && buscarAdorno(espacioId, catalogoSel);
 
   return (
-    <div className="decorar">
+    <div className={`decorar${vistaPrevia ? ' decorar--previa' : ''}`}>
       <header className="barra">
-        <button type="button" className="barra__volver" onClick={volver} aria-label="Volver a elegir espacio" title="Volver a elegir espacio">
-          ←
-        </button>
-        <h1 className="barra__titulo">Decorando: {espacio.titulo}</h1>
+        {vistaPrevia ? (
+          <button type="button" className="barra__volver" onClick={seguirEditando} aria-label="Regresar a editar" title="Regresar a editar">
+            ←
+          </button>
+        ) : (
+          <button type="button" className="barra__volver" onClick={volver} aria-label="Volver a elegir espacio" title="Volver a elegir espacio">
+            ←
+          </button>
+        )}
+        <h1 className="barra__titulo">
+          {vistaPrevia ? 'Vista previa final' : 'Decorando'}: {espacio.titulo}
+        </h1>
         <span className="pildora" data-contador>
           Adornos: {colocados.length}/{MAX_ADORNOS}
         </span>
-        <button type="button" className="boton boton--primario boton--barra barra__derecha" onClick={terminar}>
-          Terminar ✓
-        </button>
+        {!vistaPrevia && (
+          <button type="button" className="boton boton--primario boton--barra barra__derecha" onClick={terminar}>
+            Terminar ✓
+          </button>
+        )}
       </header>
 
       <div className="decorar__cuerpo">
@@ -180,13 +245,14 @@ export default function Escenario({ espacioId, onVolver }) {
             ref={escenarioRef}
             className={`escenario${catalogoSel ? ' escenario--colocando' : ''}`}
             data-espacio={espacio.id}
+            data-testid="escenario"
             onPointerDown={alPresionarEscenario}
           >
             <Escena espacio={espacio.id} className="escenario__fondo" />
 
             {colocados.map((c) => {
               const a = buscarAdorno(espacioId, c.adornoId);
-              const activo = seleccionado === c.uid;
+              const activo = !vistaPrevia && seleccionado === c.uid;
               return (
                 <div
                   key={c.uid}
@@ -194,8 +260,8 @@ export default function Escenario({ espacioId, onVolver }) {
                   style={{ left: `${c.x}%`, top: `${c.y}%` }}
                   onPointerDown={(e) => empezarAMover(c.uid, e)}
                   onKeyDown={(e) => alTeclear(c.uid, e)}
-                  onFocus={() => setSeleccionado(c.uid)}
-                  tabIndex={0}
+                  onFocus={() => !vistaPrevia && setSeleccionado(c.uid)}
+                  tabIndex={vistaPrevia ? -1 : 0}
                   role="button"
                   aria-label={`${a.nombre} colocado`}
                   data-colocado={a.id}
@@ -227,21 +293,34 @@ export default function Escenario({ espacioId, onVolver }) {
             )}
           </div>
 
-          <p className="pista-escenario">
-            {adornoCatalogo
-              ? `✨ Arrastra «${adornoCatalogo.nombre}» o toca ${espacio.articulo.split(' ')[0]} ${espacio.nombre.toLowerCase()} para colocarlo`
-              : colocados.length
-                ? '👆 Toca un adorno para moverlo o eliminarlo'
-                : '✨ Selecciona y arrastra un adorno desde el catálogo 👉'}
-          </p>
+          {vistaPrevia ? (
+            <div className="acciones-previa" role="group" aria-label="Acciones de la vista previa">
+              <button type="button" className="boton boton--secundario" onClick={seguirEditando} disabled={guardando}>
+                Seguir editando
+              </button>
+              <button type="button" className="boton boton--primario" onClick={() => setModal('guardar')} disabled={guardando}>
+                Guardar imagen 🖼️
+              </button>
+            </div>
+          ) : (
+            <p className="pista-escenario">
+              {adornoCatalogo
+                ? `✨ Arrastra «${adornoCatalogo.nombre}» o toca ${espacio.articulo.split(' ')[0]} ${espacio.nombre.toLowerCase()} para colocarlo`
+                : colocados.length
+                  ? '👆 Toca un adorno para moverlo o eliminarlo'
+                  : '✨ Selecciona y arrastra un adorno desde el catálogo 👉'}
+            </p>
+          )}
         </section>
 
-        <Catalogo
-          espacio={espacio}
-          adornos={adornos}
-          seleccionadoId={catalogoSel}
-          onPointerDownAdorno={alPresionarCatalogo}
-        />
+        {!vistaPrevia && (
+          <Catalogo
+            espacio={espacio}
+            adornos={adornos}
+            seleccionadoId={catalogoSel}
+            onPointerDownAdorno={alPresionarCatalogo}
+          />
+        )}
       </div>
 
       {arrastre && (
@@ -257,44 +336,51 @@ export default function Escenario({ espacioId, onVolver }) {
         </div>
       )}
 
-      {/* US3.5: pantalla para confirmar el diseño o seguir editando (no se pierde nada). */}
-      {modal === 'terminar' && (
+      {/* US4.2: confirmar antes de generar la imagen. */}
+      {modal === 'guardar' && (
         <Modal
-          titulo="¿Confirmar diseño final?"
-          onCerrar={() => setModal(null)}
-          icono={<span className="modal__check">✓</span>}
+          titulo="¿Guardar esta imagen en Mis diseños?"
+          onCerrar={guardando ? undefined : () => setModal(null)}
+          icono={<span className="modal__check">🖼️</span>}
           acciones={
             <>
-              <button type="button" className="boton boton--secundario" onClick={() => setModal(null)}>
-                Seguir editando
+              <button type="button" className="boton boton--secundario" onClick={() => setModal(null)} disabled={guardando}>
+                Cancelar
               </button>
-              <button type="button" className="boton boton--primario" onClick={() => setModal('confirmado')}>
-                Confirmar diseño ✨
+              <button type="button" className="boton boton--primario" onClick={guardarImagen} disabled={guardando} aria-busy={guardando}>
+                {guardando ? 'Guardando…' : 'Guardar'}
               </button>
             </>
           }
         >
-          Has decorado tu {nombreLargo} con {plural(colocados.length)}. ¿Deseas guardar tu creación o seguir editando?
+          Se generará una imagen de tu {nombreLargo} con {plural(colocados.length)}.
         </Modal>
       )}
 
-      {modal === 'confirmado' && (
+      {/* US4.3: éxito; la imagen ya quedó en "Mis diseños". */}
+      {modal === 'exito' && (
         <Modal
-          titulo="¡Diseño confirmado!"
-          onCerrar={() => setModal(null)}
-          icono={<span className="modal__check">🎉</span>}
+          titulo="¡Imagen generada con éxito!"
+          onCerrar={seguirEditando}
+          icono={
+            imagenUrl ? (
+              <img className="modal__miniatura" src={imagenUrl} alt={`Diseño de ${espacio.titulo}`} />
+            ) : (
+              <span className="modal__check">✓</span>
+            )
+          }
           acciones={
             <>
-              <button type="button" className="boton boton--secundario" onClick={() => setModal(null)}>
-                Seguir editando
+              <button type="button" className="boton boton--secundario" onClick={seguirEditando}>
+                Seguir decorando
               </button>
-              <button type="button" className="boton boton--primario" onClick={onVolver}>
-                Elegir otro espacio
+              <button type="button" className="boton boton--primario" onClick={onVerMisDisenos}>
+                Ver en Mis diseños
               </button>
             </>
           }
         >
-          Tu {nombreLargo} quedó decorado con {plural(colocados.length)}.
+          Tu {nombreLargo} se guardó en Mis diseños.
         </Modal>
       )}
 

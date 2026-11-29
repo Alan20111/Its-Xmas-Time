@@ -4,12 +4,15 @@ import { Escena } from './Ilustraciones.jsx';
 import Modal from './Modal.jsx';
 
 // US1 – Seleccionar el espacio (frames 01_Seleccion y 02_Confirmacion).
-export default function SeleccionEspacio({ onConfirmar }) {
+export default function SeleccionEspacio({ onConfirmar, onVerMisDisenos }) {
   const [pendiente, setPendiente] = useState(null);
   const espacio = pendiente && buscarEspacio(pendiente);
 
   return (
     <main className="seleccion">
+      <button type="button" className="boton boton--secundario boton--mis-disenos" onClick={onVerMisDisenos}>
+        🖼️ Mis diseños
+      </button>
       <p className="seleccion__marca">EQ4A • SPR1 • IT'S XMAS TIME</p>
       <h1 className="seleccion__titulo">Elige un espacio para decorar</h1>
       <p className="seleccion__subtitulo">Selecciona el escenario que deseas personalizar con adornos navideños</p>

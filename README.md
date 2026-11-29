@@ -14,7 +14,7 @@
 ```bash
 npm install
 npm run dev      # abre http://localhost:5173 (también accesible desde el iPad en la misma red)
-npm test         # pruebas de la búsqueda (US2)
+npm test         # pruebas automáticas (búsqueda, filtros, US4 y Mis diseños)
 npm run build    # versión de producción en dist/
 ```
 
@@ -99,9 +99,12 @@ Crear un módulo interactivo para que el usuario elija un espacio navideño y lo
 │   ├── estilos.css                   # Estilos con los design tokens
 │   ├── data/espacios.js              # Chimenea, árbol y casa (US1)
 │   ├── data/adornos.js               # Catálogo por espacio {id, nombre, categoria, imagen}
+│   ├── servicios/capturarImagen.js   # US4: PNG del escenario con html2canvas
+│   ├── servicios/misDisenos.js       # US4: "misDisenos" en IndexedDB (idb-keyval)
 │   └── components/
 │       ├── SeleccionEspacio.jsx      # US1: tarjetas + confirmación
-│       ├── Escenario.jsx             # US3: colocar, mover, eliminar, terminar
+│       ├── Escenario.jsx             # US3: colocar, mover, eliminar · US4: vista previa y guardar
+│       ├── MisDisenos.jsx            # US4: galería de imágenes guardadas
 │       ├── Ilustraciones.jsx         # SVG de los espacios
 │       ├── Modal.jsx
 │       └── Catalogo/

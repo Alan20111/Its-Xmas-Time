@@ -1,0 +1,79 @@
+import { useEffect, useState } from 'react';
+import { buscarEspacio } from '../data/espacios.js';
+import { listarDisenos } from '../servicios/misDisenos.js';
+
+const formatoFecha = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
+
+// US4 – Galería de diseños guardados en IndexedDB.
+export default function MisDisenos({ onVolver, textoVolver = 'Volver al inicio' }) {
+  const [disenos, setDisenos] = useState(null); // null = cargando
+  const [error, setError] = useState(false);
+
+  useEffect(() => {
+    let vigente = true;
+    let urls = [];
+    listarDisenos()
+      .then((lista) => {
+        if (!vigente) return;
+        urls = lista.map((d) => URL.createObjectURL(d.imagen));
+        setDisenos(lista.map((d, i) => ({ ...d, url: urls[i] })));
+      })
+      .catch((e) => {
+        console.warn('No se pudieron leer los diseños:', e);
+        if (vigente) setError(true);
+      });
+    // Libera las URLs al desmontar.
+    return () => {
+      vigente = false;
+      urls.forEach((u) => URL.revokeObjectURL(u));
+    };
+  }, []);
+
+  return (
+    <div className="mis-disenos">
+      <header className="barra">
+        <button type="button" className="barra__volver" onClick={onVolver} aria-label={textoVolver} title={textoVolver}>
+          ←
+        </button>
+        <h1 className="barra__titulo">Mis diseños</h1>
+        {disenos && disenos.length > 0 && (
+          <span className="pildora">{disenos.length} guardado{disenos.length === 1 ? '' : 's'}</span>
+        )}
+      </header>
+
+      <main className="mis-disenos__contenido">
+        {error && <p className="mis-disenos__vacio">No se pudieron cargar tus diseños. Recarga la página para intentar de nuevo.</p>}
+
+        {!error && disenos === null && <p className="mis-disenos__vacio">Cargando tus diseños…</p>}
+
+        {disenos?.length === 0 && (
+          <div className="mis-disenos__vacio">
+            <span aria-hidden="true">🖼️</span>
+            <strong>Aún no tienes diseños guardados</strong>
+            <span>Decora un espacio y pulsa «Terminar» para guardar tu primera imagen.</span>
+            <button type="button" className="boton boton--primario" onClick={onVolver}>
+              {textoVolver}
+            </button>
+          </div>
+        )}
+
+        {disenos?.length > 0 && (
+          <ul className="galeria">
+            {disenos.map((d) => {
+              const espacio = buscarEspacio(d.espacio);
+              return (
+                <li key={d.id} className="galeria__item" data-diseno={d.id}>
+                  <img src={d.url} alt={`Diseño de ${espacio?.titulo ?? d.espacio}`} />
+                  <div className="galeria__datos">
+                    <strong>{`${espacio?.emoji ?? ''} ${espacio?.titulo ?? d.espacio}`.trim()}</strong>
+                    <time dateTime={d.fecha}>{formatoFecha.format(new Date(d.fecha))}</time>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        )}
+      </main>
+    </div>
+  );
+}

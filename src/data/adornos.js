@@ -8,7 +8,8 @@ export const MAX_ADORNOS = 10;
 
 const svg = (contenido) =>
   `data:image/svg+xml;utf8,${encodeURIComponent(
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${contenido}</svg>`
+    // width/height explícitos: sin ellos html2canvas no dibuja el SVG en la imagen guardada (US4).
+    `<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200" viewBox="0 0 100 100">${contenido}</svg>`
   )}`;
 
 const estrellaPts = (cx, cy, R, r) =>
