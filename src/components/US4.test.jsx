@@ -62,7 +62,7 @@ describe('US4 – vista previa final', () => {
     const antes = posiciones(container);
     fireEvent.click(boton(/Terminar/));
     expect(screen.getByRole('heading', { name: /Vista previa final/ })).toBeTruthy();
-    expect(boton('Seguir editando')).toBeTruthy();
+    expect(boton(/Seguir editando/)).toBeTruthy();
     expect(boton(/Guardar imagen/)).toBeTruthy();
     expect(posiciones(container)).toEqual(antes);
     expect(container.querySelector('.catalogo')).toBeNull();
@@ -74,7 +74,7 @@ describe('US4 – vista previa final', () => {
     colocar(container, 'arb-esfera-roja', 240, 280);
     const antes = posiciones(container);
     fireEvent.click(boton(/Terminar/));
-    fireEvent.click(boton('Seguir editando'));
+    fireEvent.click(boton(/Seguir editando/));
     expect(container.querySelector('.catalogo')).toBeTruthy();
     expect(posiciones(container)).toEqual(antes);
   });

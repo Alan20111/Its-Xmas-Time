@@ -232,7 +232,17 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
         <span className="pildora" data-contador>
           Adornos: {colocados.length}/{MAX_ADORNOS}
         </span>
-        {!vistaPrevia && (
+        {vistaPrevia ? (
+          // Los dos caminos de la vista previa, siempre visibles en la barra (sin desplazarse).
+          <div className="acciones-previa barra__derecha" role="group" aria-label="Acciones de la vista previa">
+            <button type="button" className="boton boton--secundario boton--barra" onClick={seguirEditando} disabled={guardando}>
+              ✏️ Seguir editando
+            </button>
+            <button type="button" className="boton boton--primario boton--barra" onClick={() => setModal('guardar')} disabled={guardando}>
+              Guardar imagen 🖼️
+            </button>
+          </div>
+        ) : (
           <button type="button" className="boton boton--primario boton--barra barra__derecha" onClick={terminar}>
             Terminar ✓
           </button>
@@ -293,16 +303,7 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
             )}
           </div>
 
-          {vistaPrevia ? (
-            <div className="acciones-previa" role="group" aria-label="Acciones de la vista previa">
-              <button type="button" className="boton boton--secundario" onClick={seguirEditando} disabled={guardando}>
-                Seguir editando
-              </button>
-              <button type="button" className="boton boton--primario" onClick={() => setModal('guardar')} disabled={guardando}>
-                Guardar imagen 🖼️
-              </button>
-            </div>
-          ) : (
+          {!vistaPrevia && (
             <p className="pista-escenario">
               {adornoCatalogo
                 ? `✨ Arrastra «${adornoCatalogo.nombre}» o toca ${espacio.articulo.split(' ')[0]} ${espacio.nombre.toLowerCase()} para colocarlo`

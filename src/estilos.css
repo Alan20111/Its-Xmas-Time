@@ -486,14 +486,9 @@ button:disabled { cursor: not-allowed; }
 .decorar--previa .decorar__cuerpo { grid-template-columns: 1fr; }
 .decorar--previa .escenario { cursor: default; }
 .decorar--previa .colocado { cursor: default; }
-.acciones-previa {
-  position: absolute;
-  bottom: 22px;
-  left: 50%;
-  transform: translateX(-50%);
-  display: flex;
-  gap: 16px;
-}
+.acciones-previa { display: flex; gap: 12px; flex-shrink: 0; }
+.acciones-previa .boton { white-space: nowrap; padding: 0 18px; }
+.decorar--previa .zona-escenario { padding-bottom: 24px; }
 
 .modal__miniatura {
   width: 150px;
