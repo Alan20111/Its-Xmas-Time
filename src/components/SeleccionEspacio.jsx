@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { ESPACIOS, buscarEspacio } from '../data/espacios.js';
 import { Escena } from './Ilustraciones.jsx';
 import Modal from './Modal.jsx';
+import Icono from './Iconos.jsx';
 
 // US1 – Seleccionar el espacio (frames 01_Seleccion y 02_Confirmacion).
 export default function SeleccionEspacio({ onConfirmar, onVerMisDisenos }) {
@@ -11,7 +12,7 @@ export default function SeleccionEspacio({ onConfirmar, onVerMisDisenos }) {
   return (
     <main className="seleccion">
       <button type="button" className="boton boton--secundario boton--mis-disenos" onClick={onVerMisDisenos}>
-        🖼️ Mis diseños
+        <Icono nombre="imagen" /> Mis diseños
       </button>
       <p className="seleccion__marca">EQ4A • SPR1 • IT'S XMAS TIME</p>
       <h1 className="seleccion__titulo">Elige un espacio para decorar</h1>
@@ -35,14 +36,14 @@ export default function SeleccionEspacio({ onConfirmar, onVerMisDisenos }) {
               <span className="tarjeta-espacio__nombre">{e.nombre}</span>
               <span className="tarjeta-espacio__descripcion">{e.descripcion}</span>
               <span className={`chip-seleccion${activa ? ' chip-seleccion--activa' : ''}`}>
-                {activa ? '✓ Seleccionado' : 'Seleccionar'}
+                {activa ? <><Icono nombre="check" tamano={16} /> Seleccionado</> : 'Seleccionar'}
               </span>
             </button>
           );
         })}
       </div>
 
-      <p className="seleccion__pista">💡 Toca una tarjeta para ver la confirmación y empezar a decorar</p>
+      <p className="seleccion__pista"><Icono nombre="foco" tamano={16} /> Toca una tarjeta para ver la confirmación y empezar a decorar</p>
 
       {espacio && (
         <Modal

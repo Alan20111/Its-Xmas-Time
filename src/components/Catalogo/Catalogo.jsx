@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { CATEGORIAS } from '../../data/adornos.js';
 import { filtrarCatalogo } from './busqueda.js';
+import Icono from '../Iconos.jsx';
 
 // Panel lateral con el catálogo del espacio (frame 04_Catalogo).
 // Los adornos se arrastran con Pointer Events (mouse y dedo) desde aquí.
@@ -21,7 +22,7 @@ export default function Catalogo({ espacio, adornos, seleccionadoId, onPointerDo
       </div>
 
       <div className="buscador">
-        <span className="buscador__icono" aria-hidden="true">🔍</span>
+        <span className="buscador__icono" aria-hidden="true"><Icono nombre="buscar" tamano={18} /></span>
         <input
           type="search"
           className="buscador__campo"
@@ -34,7 +35,7 @@ export default function Catalogo({ espacio, adornos, seleccionadoId, onPointerDo
         />
         {texto && (
           <button type="button" className="buscador__borrar" onClick={() => setTexto('')} aria-label="Borrar búsqueda">
-            ✕
+            <Icono nombre="cerrar" tamano={16} />
           </button>
         )}
       </div>
@@ -63,7 +64,7 @@ export default function Catalogo({ espacio, adornos, seleccionadoId, onPointerDo
 
       {visibles.length === 0 ? (
         <div className="sin-resultados">
-          <span className="sin-resultados__icono" aria-hidden="true">🔎</span>
+          <span className="sin-resultados__icono" aria-hidden="true"><Icono nombre="buscar" tamano={30} grosor={1.5} /></span>
           <strong>Sin resultados</strong>
           <span>
             No hay adornos que coincidan con «{texto.trim()}»
@@ -99,7 +100,7 @@ export default function Catalogo({ espacio, adornos, seleccionadoId, onPointerDo
         </ul>
       )}
 
-      <p className="catalogo__pista">👆 Arrastra un adorno y suéltalo sobre {espacio.articulo.split(' ')[0]} {espacio.nombre.toLowerCase()}</p>
+      <p className="catalogo__pista"><Icono nombre="mano" tamano={16} /> Arrastra un adorno y suéltalo sobre {espacio.articulo.split(' ')[0]} {espacio.nombre.toLowerCase()}</p>
     </aside>
   );
 }

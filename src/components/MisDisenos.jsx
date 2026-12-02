@@ -3,6 +3,7 @@ import { buscarEspacio } from '../data/espacios.js';
 import { listarDisenos } from '../servicios/misDisenos.js';
 import { enlaceDiseno } from '../servicios/compartir.js';
 import ModalCompartir from './ModalCompartir.jsx';
+import Icono from './Iconos.jsx';
 
 const formatoFecha = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -36,7 +37,7 @@ export default function MisDisenos({ onVolver, textoVolver = 'Volver al inicio' 
     <div className="mis-disenos">
       <header className="barra">
         <button type="button" className="barra__volver" onClick={onVolver} aria-label={textoVolver} title={textoVolver}>
-          ←
+          <Icono nombre="atras" tamano={24} />
         </button>
         <h1 className="barra__titulo">Mis diseños</h1>
         {disenos && disenos.length > 0 && (
@@ -51,7 +52,7 @@ export default function MisDisenos({ onVolver, textoVolver = 'Volver al inicio' 
 
         {disenos?.length === 0 && (
           <div className="mis-disenos__vacio">
-            <span aria-hidden="true">🖼️</span>
+            <span aria-hidden="true"><Icono nombre="imagen" tamano={44} grosor={1.5} /></span>
             <strong>Aún no tienes diseños guardados</strong>
             <span>Decora un espacio y pulsa «Terminar» para guardar tu primera imagen.</span>
             <button type="button" className="boton boton--primario" onClick={onVolver}>
@@ -68,7 +69,10 @@ export default function MisDisenos({ onVolver, textoVolver = 'Volver al inicio' 
                 <li key={d.id} className="galeria__item" data-diseno={d.id}>
                   <img src={d.url} alt={`Diseño de ${espacio?.titulo ?? d.espacio}`} />
                   <div className="galeria__datos">
-                    <strong>{`${espacio?.emoji ?? ''} ${espacio?.titulo ?? d.espacio}`.trim()}</strong>
+                    <strong className="galeria__titulo">
+                      {espacio && <Icono nombre={espacio.id} tamano={16} />}
+                      {espacio?.titulo ?? d.espacio}
+                    </strong>
                     <time dateTime={d.fecha}>{formatoFecha.format(new Date(d.fecha))}</time>
                     {d.adornos?.length > 0 && (
                       <button
@@ -77,7 +81,7 @@ export default function MisDisenos({ onVolver, textoVolver = 'Volver al inicio' 
                         onClick={() => setCompartir(d)}
                         aria-label={`Compartir diseño de ${espacio?.titulo ?? d.espacio}`}
                       >
-                        🔗 Compartir
+                        <Icono nombre="enlace" tamano={16} /> Compartir
                       </button>
                     )}
                   </div>

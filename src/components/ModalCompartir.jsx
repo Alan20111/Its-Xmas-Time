@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react';
 import Modal from './Modal.jsx';
+import Icono from './Iconos.jsx';
 
 // Muestra el enlace del diseño con "Copiar enlace" y, si el dispositivo lo permite,
 // el menú nativo de compartir (WhatsApp, Mensajes, correo… en iPad y celulares).
@@ -21,7 +22,7 @@ export default function ModalCompartir({ enlace, titulo, onCerrar }) {
 
   const compartir = async () => {
     try {
-      await navigator.share({ title: "IT'S XMAS TIME!", text: `Mira mi diseño navideño: ${titulo} 🎄`, url: enlace });
+      await navigator.share({ title: "IT'S XMAS TIME!", text: `Mira mi diseño navideño: ${titulo}`, url: enlace });
     } catch {
       // El usuario cerró el menú de compartir: no es un error.
     }
@@ -31,7 +32,7 @@ export default function ModalCompartir({ enlace, titulo, onCerrar }) {
     <Modal
       titulo="Compartir diseño"
       onCerrar={onCerrar}
-      icono={<span className="modal__check">🔗</span>}
+      icono={<span className="modal__check"><Icono nombre="enlace" tamano={30} /></span>}
       acciones={
         <>
           <button type="button" className="boton boton--secundario" onClick={onCerrar}>
@@ -39,11 +40,11 @@ export default function ModalCompartir({ enlace, titulo, onCerrar }) {
           </button>
           {puedeCompartir && (
             <button type="button" className="boton boton--secundario" onClick={compartir}>
-              Compartir…
+              <Icono nombre="compartir" tamano={18} /> Compartir…
             </button>
           )}
           <button type="button" className="boton boton--primario" onClick={copiar}>
-            {copiado ? '¡Enlace copiado! ✓' : 'Copiar enlace'}
+            {copiado ? <><Icono nombre="check" tamano={18} /> ¡Enlace copiado!</> : 'Copiar enlace'}
           </button>
         </>
       }

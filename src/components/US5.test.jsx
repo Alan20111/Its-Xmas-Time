@@ -106,7 +106,7 @@ describe('US5 – compartir desde la vista previa', () => {
     fireEvent.click(boton('Confirmar'));
     colocar(container, 'arb-esfera-roja', 240, 280);
     fireEvent.click(boton(/Terminar/));
-    fireEvent.click(boton('🔗 Compartir'));
+    fireEvent.click(boton('Compartir'));
     expect(screen.getByRole('textbox', { name: 'Enlace del diseño' }).value).toMatch(/\/\?d=arbol_\d+-50-50$/);
     fireEvent.click(boton('Cerrar'));
     expect(screen.queryByRole('dialog')).toBeNull();
@@ -119,10 +119,10 @@ describe('US5 – botón Compartir siempre a la mano', () => {
     const { container } = render(<App />);
     fireEvent.click(container.querySelector('[data-espacio=casa]'));
     fireEvent.click(boton('Confirmar'));
-    fireEvent.click(boton('🔗 Compartir'));
+    fireEvent.click(boton('Compartir'));
     expect(screen.getByRole('status').textContent).toMatch(/al menos un adorno/);
     colocar(container, 'cas-muneco', 240, 280);
-    fireEvent.click(boton('🔗 Compartir'));
+    fireEvent.click(boton('Compartir'));
     expect(screen.getByRole('textbox', { name: 'Enlace del diseño' }).value).toMatch(/\/\?d=casa_\d+-50-50$/);
     fireEvent.click(boton('Cerrar'));
     expect(container.querySelector('.catalogo')).toBeTruthy();
@@ -131,7 +131,7 @@ describe('US5 – botón Compartir siempre a la mano', () => {
   it('en el diseño compartido también se puede volver a compartir', () => {
     window.history.replaceState(null, '', '/?d=arbol_0-50-50');
     render(<App />);
-    fireEvent.click(boton('🔗 Compartir'));
+    fireEvent.click(boton('Compartir'));
     expect(screen.getByRole('textbox', { name: 'Enlace del diseño' }).value).toMatch(/\/\?d=arbol_0-50-50$/);
   });
 });

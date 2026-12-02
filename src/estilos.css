@@ -558,3 +558,22 @@ button:disabled { cursor: not-allowed; }
   text-align: center;
 }
 .galeria__datos .boton--chico { align-self: flex-start; }
+
+/* Íconos SVG (reemplazan a los emojis) */
+.icono { display: inline-block; flex-shrink: 0; vertical-align: -0.2em; }
+.boton, .herramientas button, .chip-seleccion, .barra__volver, .buscador__borrar { display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.seleccion__pista, .catalogo__pista, .pista-escenario { display: flex; align-items: center; justify-content: center; gap: 8px; }
+.buscador__icono { display: flex; align-items: center; }
+.galeria__titulo { display: flex; align-items: center; gap: 6px; }
+.modal__check .icono, .mis-disenos__vacio .icono, .sin-resultados__icono .icono { vertical-align: middle; }
+.mis-disenos__vacio > span:first-child { color: var(--verde); }
+
+/* Barra con varios botones: en pantallas angostas se acomoda en dos renglones. */
+.barra { flex-wrap: wrap; row-gap: 10px; padding-top: 12px; padding-bottom: 12px; }
+.barra__titulo { flex: 1 1 auto; min-width: 220px; }
+.acciones-previa { flex-wrap: wrap; justify-content: flex-end; }
+@media (max-width: 1280px) {
+  .barra { gap: 12px; padding-left: 20px; padding-right: 20px; }
+  .barra__titulo { font-size: 18px; }
+  .acciones-previa .boton { min-height: 44px; padding: 0 14px; font-size: 15px; }
+}

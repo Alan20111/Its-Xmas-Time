@@ -5,6 +5,7 @@ import { capturarEscenario } from '../servicios/capturarImagen.js';
 import { Escena } from './Ilustraciones.jsx';
 import ModalCompartir from './ModalCompartir.jsx';
 import { enlaceDiseno } from '../servicios/compartir.js';
+import Icono from './Iconos.jsx';
 
 // Pantalla que ve quien abre un enlace compartido (?d=…): el diseño de solo lectura.
 export default function DisenoCompartido({ diseno, onCrearMio }) {
@@ -21,7 +22,7 @@ export default function DisenoCompartido({ diseno, onCrearMio }) {
         </header>
         <main className="mis-disenos__contenido">
           <div className="mis-disenos__vacio">
-            <span aria-hidden="true">🔗</span>
+            <span aria-hidden="true"><Icono nombre="enlace" tamano={44} grosor={1.5} /></span>
             <strong>Este enlace no es válido</strong>
             <span>Puede que se haya copiado incompleto. Pide que te lo vuelvan a enviar.</span>
             <button type="button" className="boton boton--primario" onClick={onCrearMio}>
@@ -64,13 +65,13 @@ export default function DisenoCompartido({ diseno, onCrearMio }) {
         <span className="pildora">Adornos: {diseno.adornos.length}</span>
         <div className="acciones-previa barra__derecha">
           <button type="button" className="boton boton--secundario boton--barra" onClick={() => setCompartiendo(true)}>
-            🔗 Compartir
+            <Icono nombre="enlace" /> Compartir
           </button>
           <button type="button" className="boton boton--secundario boton--barra" onClick={descargar} disabled={descargando}>
-            {descargando ? 'Descargando…' : 'Descargar imagen'}
+            <Icono nombre="descargar" /> {descargando ? 'Descargando…' : 'Descargar imagen'}
           </button>
           <button type="button" className="boton boton--primario boton--barra" onClick={onCrearMio}>
-            Crear mi propio diseño 🎄
+            <Icono nombre="arbol" /> Crear mi propio diseño
           </button>
         </div>
       </header>

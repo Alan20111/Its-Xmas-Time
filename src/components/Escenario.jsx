@@ -8,6 +8,7 @@ import Catalogo from './Catalogo/Catalogo.jsx';
 import Modal from './Modal.jsx';
 import ModalCompartir from './ModalCompartir.jsx';
 import { enlaceDiseno } from '../servicios/compartir.js';
+import Icono from './Iconos.jsx';
 
 const UMBRAL_ARRASTRE = 6; // px antes de considerar que el usuario está arrastrando
 const limitar = (v) => Math.min(100, Math.max(0, v));
@@ -136,7 +137,7 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
   // US3.4: confirmar los cambios cierra la edición y actualiza la vista del diseño.
   const confirmarCambios = () => {
     setSeleccionado(null);
-    setAviso('✓ Cambios aplicados');
+    setAviso('Cambios aplicados');
   };
 
   // Tocar el fondo del escenario: coloca el adorno elegido o confirma la edición actual.
@@ -231,11 +232,11 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
       <header className="barra">
         {vistaPrevia ? (
           <button type="button" className="barra__volver" onClick={seguirEditando} aria-label="Regresar a editar" title="Regresar a editar">
-            ←
+            <Icono nombre="atras" tamano={24} />
           </button>
         ) : (
           <button type="button" className="barra__volver" onClick={volver} aria-label="Volver a elegir espacio" title="Volver a elegir espacio">
-            ←
+            <Icono nombre="atras" tamano={24} />
           </button>
         )}
         <h1 className="barra__titulo">
@@ -248,22 +249,22 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
           // Los dos caminos de la vista previa, siempre visibles en la barra (sin desplazarse).
           <div className="acciones-previa barra__derecha" role="group" aria-label="Acciones de la vista previa">
             <button type="button" className="boton boton--secundario boton--barra" onClick={seguirEditando} disabled={guardando}>
-              ✏️ Seguir editando
+              <Icono nombre="lapiz" /> Seguir editando
             </button>
             <button type="button" className="boton boton--secundario boton--barra" onClick={compartirEnlace} disabled={guardando}>
-              🔗 Compartir
+              <Icono nombre="enlace" /> Compartir
             </button>
             <button type="button" className="boton boton--primario boton--barra" onClick={() => setModal('guardar')} disabled={guardando}>
-              Guardar imagen 🖼️
+              <Icono nombre="imagen" /> Guardar imagen
             </button>
           </div>
         ) : (
           <div className="acciones-previa barra__derecha">
             <button type="button" className="boton boton--secundario boton--barra" onClick={compartirEnlace}>
-              🔗 Compartir
+              <Icono nombre="enlace" /> Compartir
             </button>
             <button type="button" className="boton boton--primario boton--barra" onClick={terminar}>
-              Terminar ✓
+              <Icono nombre="check" /> Terminar
             </button>
           </div>
         )}
@@ -300,15 +301,15 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
                   {activo && moviendo !== c.uid && (
                     <div className="herramientas" onPointerDown={(e) => e.stopPropagation()}>
                       <button type="button" onPointerDown={(e) => empezarAMover(c.uid, e)} title="Arrastra para mover">
-                        ✥ Mover
+                        <Icono nombre="mover" tamano={16} /> Mover
                       </button>
                       <span className="herramientas__sep" />
                       <button type="button" className="herramientas__eliminar" onClick={() => eliminar(c.uid)}>
-                        🗑️ Eliminar
+                        <Icono nombre="basura" tamano={16} /> Eliminar
                       </button>
                       <span className="herramientas__sep" />
                       <button type="button" className="herramientas__listo" onClick={confirmarCambios}>
-                        ✓ Listo
+                        <Icono nombre="check" tamano={16} /> Listo
                       </button>
                     </div>
                   )}
@@ -325,11 +326,12 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
 
           {!vistaPrevia && (
             <p className="pista-escenario">
+              <Icono nombre={adornoCatalogo ? 'destello' : colocados.length ? 'mano' : 'destello'} tamano={16} />{' '}
               {adornoCatalogo
-                ? `✨ Arrastra «${adornoCatalogo.nombre}» o toca ${espacio.articulo.split(' ')[0]} ${espacio.nombre.toLowerCase()} para colocarlo`
+                ? `Arrastra «${adornoCatalogo.nombre}» o toca ${espacio.articulo.split(' ')[0]} ${espacio.nombre.toLowerCase()} para colocarlo`
                 : colocados.length
-                  ? '👆 Toca un adorno para moverlo o eliminarlo'
-                  : '✨ Selecciona y arrastra un adorno desde el catálogo 👉'}
+                  ? 'Toca un adorno para moverlo o eliminarlo'
+                  : 'Selecciona y arrastra un adorno desde el catálogo'}
             </p>
           )}
         </section>
@@ -362,7 +364,7 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
         <Modal
           titulo="¿Guardar esta imagen en Mis diseños?"
           onCerrar={guardando ? undefined : () => setModal(null)}
-          icono={<span className="modal__check">🖼️</span>}
+          icono={<span className="modal__check"><Icono nombre="imagen" tamano={30} /></span>}
           acciones={
             <>
               <button type="button" className="boton boton--secundario" onClick={() => setModal(null)} disabled={guardando}>
@@ -387,7 +389,7 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
             imagenUrl ? (
               <img className="modal__miniatura" src={imagenUrl} alt={`Diseño de ${espacio.titulo}`} />
             ) : (
-              <span className="modal__check">✓</span>
+              <span className="modal__check"><Icono nombre="check" tamano={30} grosor={2.5} /></span>
             )
           }
           acciones={
@@ -396,7 +398,7 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
                 Seguir decorando
               </button>
               <button type="button" className="boton boton--secundario" onClick={() => setModal('compartir')}>
-                🔗 Compartir enlace
+                <Icono nombre="enlace" /> Compartir enlace
               </button>
               <button type="button" className="boton boton--primario" onClick={onVerMisDisenos}>
                 Ver en Mis diseños
@@ -417,7 +419,7 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
         <Modal
           titulo="¿Elegir otro espacio?"
           onCerrar={() => setModal(null)}
-          icono={<span className="modal__check modal__check--alerta">!</span>}
+          icono={<span className="modal__check modal__check--alerta"><Icono nombre="alerta" tamano={30} grosor={3} /></span>}
           acciones={
             <>
               <button type="button" className="boton boton--secundario" onClick={() => setModal(null)}>
