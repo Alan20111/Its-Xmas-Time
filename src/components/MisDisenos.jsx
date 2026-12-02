@@ -63,10 +63,10 @@ export default function MisDisenos({ onVolver, textoVolver = 'Volver al inicio' 
 
         {disenos?.length > 0 && (
           <ul className="galeria">
-            {disenos.map((d) => {
+            {disenos.map((d, i) => {
               const espacio = buscarEspacio(d.espacio);
               return (
-                <li key={d.id} className="galeria__item" data-diseno={d.id}>
+                <li key={d.id} className="galeria__item" data-diseno={d.id} style={{ animationDelay: `${Math.min(i, 8) * 60}ms` }}>
                   <img src={d.url} alt={`Diseño de ${espacio?.titulo ?? d.espacio}`} />
                   <div className="galeria__datos">
                     <strong className="galeria__titulo">

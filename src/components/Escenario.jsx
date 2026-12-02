@@ -3,6 +3,7 @@ import { buscarEspacio } from '../data/espacios.js';
 import { ADORNOS, MAX_ADORNOS, buscarAdorno } from '../data/adornos.js';
 import { capturarEscenario } from '../servicios/capturarImagen.js';
 import { guardarDiseno } from '../servicios/misDisenos.js';
+import { animarAterrizaje, animarCaida, animarSalida, crearPendulo } from '../servicios/fisica.js';
 import { Escena } from './Ilustraciones.jsx';
 import Catalogo from './Catalogo/Catalogo.jsx';
 import Modal from './Modal.jsx';
@@ -37,6 +38,11 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
   const siguienteUid = useRef(1);
   const guardandoRef = useRef(false); // evita guardados duplicados por doble clic
   const colocadosRef = useRef(colocados);
+  // Física: un péndulo por adorno colocado y otro para el fantasma que se arrastra desde el catálogo.
+  const pendulos = useRef(new Map()); // uid -> péndulo
+  const cuerpos = useRef(new Map()); // uid -> elemento que rebota/cae
+  const recienColocado = useRef(null); // { uid, arrastrado }
+  const penduloFantasma = useRef(null);
   colocadosRef.current = colocados;
 
   // Aviso temporal (toast).
@@ -70,12 +76,13 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
     window.addEventListener('pointercancel', soltar);
   };
 
-  const agregar = (adorno, x, y) => {
+  const agregar = (adorno, x, y, arrastrado = false) => {
     if (colocadosRef.current.length >= MAX_ADORNOS) {
       setAviso(`Máximo ${MAX_ADORNOS} adornos por diseño`);
       return;
     }
     const uid = siguienteUid.current++;
+    recienColocado.current = { uid, arrastrado };
     setColocados((cs) => [...cs, { uid, adornoId: adorno.id, x: limitar(x), y: limitar(y) }]);
     setSeleccionado(uid);
     setCatalogoSel(null);
@@ -95,12 +102,13 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
         activo = true;
         const p = aPorcentaje(ev.clientX, ev.clientY);
         setArrastre({ adorno, cx: ev.clientX, cy: ev.clientY, sobre: p.dentro, x: p.x, y: p.y });
+        penduloFantasma.current?.mover(ev.clientX);
       },
       (ev) => {
         setArrastre(null);
         if (!activo || ev.type === 'pointercancel') return;
         const p = aPorcentaje(ev.clientX, ev.clientY);
-        if (p.dentro) agregar(adorno, p.x, p.y);
+        if (p.dentro) agregar(adorno, p.x, p.y, true);
         else setAviso(`Suelta el adorno sobre ${espacio.articulo.split(' ')[0]} ${espacio.nombre.toLowerCase()}`);
       }
     );
@@ -123,15 +131,53 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
       (ev) => {
         const p = aPorcentaje(ev.clientX, ev.clientY);
         setColocados((cs) => cs.map((c) => (c.uid === uid ? { ...c, x: limitar(p.x - dx), y: limitar(p.y - dy) } : c)));
+        pendulos.current.get(uid)?.mover(ev.clientX);
       },
-      () => setMoviendo(null)
+      () => {
+        setMoviendo(null);
+        pendulos.current.get(uid)?.soltar();
+        animarAterrizaje(cuerpos.current.get(uid));
+      }
     );
   };
 
   const eliminar = (uid) => {
-    setColocados((cs) => cs.filter((c) => c.uid !== uid));
     setSeleccionado(null);
     setAviso('Adorno eliminado');
+    let quitado = false;
+    const quitar = () => {
+      if (quitado) return;
+      quitado = true;
+      pendulos.current.get(uid)?.detener();
+      pendulos.current.delete(uid);
+      cuerpos.current.delete(uid);
+      setColocados((cs) => cs.filter((c) => c.uid !== uid));
+    };
+    const cuerpo = cuerpos.current.get(uid);
+    const animacion = animarSalida(cuerpo);
+    if (!animacion) return quitar();
+    cuerpo.parentElement.style.pointerEvents = 'none'; // ya no se puede tocar mientras sale
+    animacion.onfinish = quitar;
+    animacion.oncancel = quitar;
+    setTimeout(quitar, 360); // por si la animación no avisa (pestaña en segundo plano)
+  };
+
+  // Registra el cuerpo de cada adorno y le crea su péndulo; si acaba de colocarse, lo anima.
+  const registrarCuerpo = (uid, el) => {
+    if (!el || cuerpos.current.get(uid) === el) return;
+    cuerpos.current.set(uid, el);
+    const pendulo = crearPendulo(el); // se menea el cuadro completo, centrado
+    pendulos.current.set(uid, pendulo);
+    if (recienColocado.current?.uid === uid) {
+      if (recienColocado.current.arrastrado) {
+        animarAterrizaje(el);
+        pendulo.empujar(2);
+      } else {
+        animarCaida(el);
+        pendulo.empujar(3);
+      }
+      recienColocado.current = null;
+    }
   };
 
   // US3.4: confirmar los cambios cierra la edición y actualiza la vista del diseño.
@@ -210,6 +256,7 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
       setSeleccionado(null);
       setMoviendo(null);
       setAviso(null);
+      pendulos.current.forEach((p) => p.detener()); // adornos quietos en la foto
       await siguienteCuadro();
       const imagen = await capturarEscenario(escenarioRef.current);
       await guardarDiseno({ espacio: espacioId, imagen, adornos: colocadosRef.current });
@@ -297,7 +344,9 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
                   aria-label={`${a.nombre} colocado`}
                   data-colocado={a.id}
                 >
-                  <img src={a.imagen} alt="" draggable="false" />
+                  <div className="colocado__cuerpo" ref={(el) => registrarCuerpo(c.uid, el)}>
+                    <img src={a.imagen} alt="" draggable="false" />
+                  </div>
                   {activo && moviendo !== c.uid && (
                     <div className="herramientas" onPointerDown={(e) => e.stopPropagation()}>
                       <button type="button" onPointerDown={(e) => empezarAMover(c.uid, e)} title="Arrastra para mover">
@@ -348,7 +397,14 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
 
       {arrastre && (
         <div className="fantasma" style={{ left: arrastre.cx, top: arrastre.cy }} aria-hidden="true">
-          <img src={arrastre.adorno.imagen} alt="" />
+          <img
+            src={arrastre.adorno.imagen}
+            alt=""
+            ref={(el) => {
+              if (!el) penduloFantasma.current = null;
+              else if (!penduloFantasma.current) penduloFantasma.current = crearPendulo(el);
+            }}
+          />
           <span>{arrastre.adorno.nombre}</span>
         </div>
       )}

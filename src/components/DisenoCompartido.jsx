@@ -83,7 +83,9 @@ export default function DisenoCompartido({ diseno, onCrearMio }) {
               const a = buscarAdorno(espacio.id, c.adornoId);
               return (
                 <div key={i} className="colocado" style={{ left: `${c.x}%`, top: `${c.y}%` }} data-colocado={a.id}>
-                  <img src={a.imagen} alt={a.nombre} draggable="false" />
+                  <div className="colocado__cuerpo colocado__cuerpo--cae" style={{ animationDelay: `${150 + i * 110}ms` }}>
+                    <img src={a.imagen} alt={a.nombre} draggable="false" />
+                  </div>
                 </div>
               );
             })}
