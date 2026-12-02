@@ -6,6 +6,8 @@ import { guardarDiseno } from '../servicios/misDisenos.js';
 import { Escena } from './Ilustraciones.jsx';
 import Catalogo from './Catalogo/Catalogo.jsx';
 import Modal from './Modal.jsx';
+import ModalCompartir from './ModalCompartir.jsx';
+import { enlaceDiseno } from '../servicios/compartir.js';
 
 const UMBRAL_ARRASTRE = 6; // px antes de considerar que el usuario está arrastrando
 const limitar = (v) => Math.min(100, Math.max(0, v));
@@ -24,7 +26,7 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
   const [catalogoSel, setCatalogoSel] = useState(null); // id de adorno del catálogo listo para arrastrar
   const [arrastre, setArrastre] = useState(null); // fantasma mientras se arrastra desde el catálogo
   const [moviendo, setMoviendo] = useState(null); // uid del adorno colocado que se está moviendo
-  const [modal, setModal] = useState(null); // 'guardar' | 'exito' | 'volver'
+  const [modal, setModal] = useState(null); // 'guardar' | 'exito' | 'compartir' | 'volver'
   const [aviso, setAviso] = useState(null);
   const [vistaPrevia, setVistaPrevia] = useState(false); // US4: vista previa final
   const [guardando, setGuardando] = useState(false);
@@ -199,7 +201,7 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
       setAviso(null);
       await siguienteCuadro();
       const imagen = await capturarEscenario(escenarioRef.current);
-      await guardarDiseno({ espacio: espacioId, imagen });
+      await guardarDiseno({ espacio: espacioId, imagen, adornos: colocadosRef.current });
       setImagenUrl(URL.createObjectURL(imagen));
       setModal('exito');
     } catch (error) {
@@ -375,6 +377,9 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
               <button type="button" className="boton boton--secundario" onClick={seguirEditando}>
                 Seguir decorando
               </button>
+              <button type="button" className="boton boton--secundario" onClick={() => setModal('compartir')}>
+                🔗 Compartir enlace
+              </button>
               <button type="button" className="boton boton--primario" onClick={onVerMisDisenos}>
                 Ver en Mis diseños
               </button>
@@ -383,6 +388,11 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
         >
           Tu {nombreLargo} se guardó en Mis diseños.
         </Modal>
+      )}
+
+      {/* US5: compartir el diseño por enlace. */}
+      {modal === 'compartir' && (
+        <ModalCompartir enlace={enlaceDiseno(espacioId, colocados)} titulo={nombreLargo} onCerrar={() => setModal('exito')} />
       )}
 
       {modal === 'volver' && (

@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
 import { buscarEspacio } from '../data/espacios.js';
 import { listarDisenos } from '../servicios/misDisenos.js';
+import { enlaceDiseno } from '../servicios/compartir.js';
+import ModalCompartir from './ModalCompartir.jsx';
 
 const formatoFecha = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', timeStyle: 'short' });
 
@@ -8,6 +10,7 @@ const formatoFecha = new Intl.DateTimeFormat('es-MX', { dateStyle: 'medium', tim
 export default function MisDisenos({ onVolver, textoVolver = 'Volver al inicio' }) {
   const [disenos, setDisenos] = useState(null); // null = cargando
   const [error, setError] = useState(false);
+  const [compartir, setCompartir] = useState(null); // diseño cuyo enlace se muestra
 
   useEffect(() => {
     let vigente = true;
@@ -67,6 +70,16 @@ export default function MisDisenos({ onVolver, textoVolver = 'Volver al inicio' 
                   <div className="galeria__datos">
                     <strong>{`${espacio?.emoji ?? ''} ${espacio?.titulo ?? d.espacio}`.trim()}</strong>
                     <time dateTime={d.fecha}>{formatoFecha.format(new Date(d.fecha))}</time>
+                    {d.adornos?.length > 0 && (
+                      <button
+                        type="button"
+                        className="boton boton--secundario boton--chico"
+                        onClick={() => setCompartir(d)}
+                        aria-label={`Compartir diseño de ${espacio?.titulo ?? d.espacio}`}
+                      >
+                        🔗 Compartir
+                      </button>
+                    )}
                   </div>
                 </li>
               );
@@ -74,6 +87,14 @@ export default function MisDisenos({ onVolver, textoVolver = 'Volver al inicio' 
           </ul>
         )}
       </main>
+
+      {compartir && (
+        <ModalCompartir
+          enlace={enlaceDiseno(compartir.espacio, compartir.adornos)}
+          titulo={buscarEspacio(compartir.espacio)?.articulo.split(' ').slice(1).join(' ') ?? 'diseño'}
+          onCerrar={() => setCompartir(null)}
+        />
+      )}
     </div>
   );
 }

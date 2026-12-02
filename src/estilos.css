@@ -542,3 +542,19 @@ button:disabled { cursor: not-allowed; }
   .decorar__cuerpo { grid-template-columns: 1fr; grid-template-rows: minmax(360px, 1fr) auto; overflow-y: auto; }
   .catalogo { border-left: none; border-top: 1px solid var(--borde); overflow: visible; }
 }
+
+/* US5 – compartir por enlace */
+.enlace-compartir {
+  display: block;
+  width: 100%;
+  margin-top: 16px;
+  padding: 12px 14px;
+  border: 1px solid var(--borde);
+  border-radius: 10px;
+  background: var(--crema);
+  font: inherit;
+  font-size: 14px;
+  color: var(--texto);
+  text-align: center;
+}
+.galeria__datos .boton--chico { align-self: flex-start; }

@@ -14,7 +14,7 @@
 ```bash
 npm install
 npm run dev      # abre http://localhost:5173 (también accesible desde el iPad en la misma red)
-npm test         # pruebas automáticas (búsqueda, filtros, US4 y Mis diseños)
+npm test         # pruebas automáticas (búsqueda, filtros, US4, Mis diseños y compartir)
 npm run build    # versión de producción en dist/
 ```
 
@@ -101,10 +101,13 @@ Crear un módulo interactivo para que el usuario elija un espacio navideño y lo
 │   ├── data/adornos.js               # Catálogo por espacio {id, nombre, categoria, imagen}
 │   ├── servicios/capturarImagen.js   # US4: PNG del escenario con html2canvas
 │   ├── servicios/misDisenos.js       # US4: "misDisenos" en IndexedDB (idb-keyval)
+│   ├── servicios/compartir.js        # Compartir: el diseño viaja en el enlace (?d=…)
 │   └── components/
 │       ├── SeleccionEspacio.jsx      # US1: tarjetas + confirmación
 │       ├── Escenario.jsx             # US3: colocar, mover, eliminar · US4: vista previa y guardar
 │       ├── MisDisenos.jsx            # US4: galería de imágenes guardadas
+│       ├── ModalCompartir.jsx        # Copiar enlace / menú de compartir del dispositivo
+│       ├── DisenoCompartido.jsx      # Lo que ve quien abre un enlace compartido
 │       ├── Ilustraciones.jsx         # SVG de los espacios
 │       ├── Modal.jsx
 │       └── Catalogo/
