@@ -113,3 +113,25 @@ describe('US5 – compartir desde la vista previa', () => {
     expect(boton(/Guardar imagen/)).toBeTruthy();
   });
 });
+
+describe('US5 – botón Compartir siempre a la mano', () => {
+  it('mientras se decora: sin adornos avisa; con adornos da el enlace', () => {
+    const { container } = render(<App />);
+    fireEvent.click(container.querySelector('[data-espacio=casa]'));
+    fireEvent.click(boton('Confirmar'));
+    fireEvent.click(boton('🔗 Compartir'));
+    expect(screen.getByRole('status').textContent).toMatch(/al menos un adorno/);
+    colocar(container, 'cas-muneco', 240, 280);
+    fireEvent.click(boton('🔗 Compartir'));
+    expect(screen.getByRole('textbox', { name: 'Enlace del diseño' }).value).toMatch(/\/\?d=casa_\d+-50-50$/);
+    fireEvent.click(boton('Cerrar'));
+    expect(container.querySelector('.catalogo')).toBeTruthy();
+  });
+
+  it('en el diseño compartido también se puede volver a compartir', () => {
+    window.history.replaceState(null, '', '/?d=arbol_0-50-50');
+    render(<App />);
+    fireEvent.click(boton('🔗 Compartir'));
+    expect(screen.getByRole('textbox', { name: 'Enlace del diseño' }).value).toMatch(/\/\?d=arbol_0-50-50$/);
+  });
+});

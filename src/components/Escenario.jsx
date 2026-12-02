@@ -179,6 +179,16 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
     setVistaPrevia(true);
   };
 
+  // Compartir por enlace (también mientras se edita).
+  const compartirEnlace = () => {
+    if (colocados.length === 0) {
+      setAviso('Coloca al menos un adorno para compartir');
+      return;
+    }
+    setSeleccionado(null);
+    setModal('compartir');
+  };
+
   const seguirEditando = () => {
     setModal(null);
     setVistaPrevia(false);
@@ -240,7 +250,7 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
             <button type="button" className="boton boton--secundario boton--barra" onClick={seguirEditando} disabled={guardando}>
               ✏️ Seguir editando
             </button>
-            <button type="button" className="boton boton--secundario boton--barra" onClick={() => setModal('compartir')} disabled={guardando}>
+            <button type="button" className="boton boton--secundario boton--barra" onClick={compartirEnlace} disabled={guardando}>
               🔗 Compartir
             </button>
             <button type="button" className="boton boton--primario boton--barra" onClick={() => setModal('guardar')} disabled={guardando}>
@@ -248,9 +258,14 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
             </button>
           </div>
         ) : (
-          <button type="button" className="boton boton--primario boton--barra barra__derecha" onClick={terminar}>
-            Terminar ✓
-          </button>
+          <div className="acciones-previa barra__derecha">
+            <button type="button" className="boton boton--secundario boton--barra" onClick={compartirEnlace}>
+              🔗 Compartir
+            </button>
+            <button type="button" className="boton boton--primario boton--barra" onClick={terminar}>
+              Terminar ✓
+            </button>
+          </div>
         )}
       </header>
 

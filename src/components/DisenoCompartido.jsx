@@ -3,12 +3,15 @@ import { buscarEspacio } from '../data/espacios.js';
 import { buscarAdorno } from '../data/adornos.js';
 import { capturarEscenario } from '../servicios/capturarImagen.js';
 import { Escena } from './Ilustraciones.jsx';
+import ModalCompartir from './ModalCompartir.jsx';
+import { enlaceDiseno } from '../servicios/compartir.js';
 
 // Pantalla que ve quien abre un enlace compartido (?d=…): el diseño de solo lectura.
 export default function DisenoCompartido({ diseno, onCrearMio }) {
   const escenarioRef = useRef(null);
   const [descargando, setDescargando] = useState(false);
   const [error, setError] = useState(false);
+  const [compartiendo, setCompartiendo] = useState(false);
 
   if (!diseno) {
     return (
@@ -60,6 +63,9 @@ export default function DisenoCompartido({ diseno, onCrearMio }) {
         </h1>
         <span className="pildora">Adornos: {diseno.adornos.length}</span>
         <div className="acciones-previa barra__derecha">
+          <button type="button" className="boton boton--secundario boton--barra" onClick={() => setCompartiendo(true)}>
+            🔗 Compartir
+          </button>
           <button type="button" className="boton boton--secundario boton--barra" onClick={descargar} disabled={descargando}>
             {descargando ? 'Descargando…' : 'Descargar imagen'}
           </button>
@@ -83,6 +89,13 @@ export default function DisenoCompartido({ diseno, onCrearMio }) {
           </div>
         </section>
       </div>
+      {compartiendo && (
+        <ModalCompartir
+          enlace={enlaceDiseno(espacio.id, diseno.adornos)}
+          titulo={espacio.articulo.split(' ').slice(1).join(' ')}
+          onCerrar={() => setCompartiendo(false)}
+        />
+      )}
       {error && (
         <div className="toast" role="status">
           No se pudo generar la imagen. Intenta de nuevo.
