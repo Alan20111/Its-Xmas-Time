@@ -240,6 +240,9 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
             <button type="button" className="boton boton--secundario boton--barra" onClick={seguirEditando} disabled={guardando}>
               ✏️ Seguir editando
             </button>
+            <button type="button" className="boton boton--secundario boton--barra" onClick={() => setModal('compartir')} disabled={guardando}>
+              🔗 Compartir
+            </button>
             <button type="button" className="boton boton--primario boton--barra" onClick={() => setModal('guardar')} disabled={guardando}>
               Guardar imagen 🖼️
             </button>
@@ -392,7 +395,7 @@ export default function Escenario({ espacioId, onVolver, onVerMisDisenos }) {
 
       {/* US5: compartir el diseño por enlace. */}
       {modal === 'compartir' && (
-        <ModalCompartir enlace={enlaceDiseno(espacioId, colocados)} titulo={nombreLargo} onCerrar={() => setModal('exito')} />
+        <ModalCompartir enlace={enlaceDiseno(espacioId, colocados)} titulo={nombreLargo} onCerrar={() => setModal(imagenUrl ? 'exito' : null)} />
       )}
 
       {modal === 'volver' && (

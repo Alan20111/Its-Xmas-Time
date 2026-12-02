@@ -98,3 +98,18 @@ describe('US5 – compartir el diseño por enlace', () => {
     clic.mockRestore();
   });
 });
+
+describe('US5 – compartir desde la vista previa', () => {
+  it('el botón Compartir de la vista previa da el enlace sin tener que guardar', () => {
+    const { container } = render(<App />);
+    fireEvent.click(container.querySelector('[data-espacio=arbol]'));
+    fireEvent.click(boton('Confirmar'));
+    colocar(container, 'arb-esfera-roja', 240, 280);
+    fireEvent.click(boton(/Terminar/));
+    fireEvent.click(boton('🔗 Compartir'));
+    expect(screen.getByRole('textbox', { name: 'Enlace del diseño' }).value).toMatch(/\/\?d=arbol_\d+-50-50$/);
+    fireEvent.click(boton('Cerrar'));
+    expect(screen.queryByRole('dialog')).toBeNull();
+    expect(boton(/Guardar imagen/)).toBeTruthy();
+  });
+});
